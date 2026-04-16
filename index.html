@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的日志 · 每日打卡</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+    :root {
+      --bg: #fafaf9;
+      --card: #ffffff;
+      --text: #2c2c2c;
+      --text-light: #6b7280;
+      --accent: #d97706;
+      --accent-light: #fbbf24;
+      --border: #e5e5e5;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.03);
+      --radius: 12px;
+      --max-width: 720px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250,250,249,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      padding: 6px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--text);
+      color: white;
+    }
+
+    /* ===== Streak ===== */
+    .streak-bar {
+      max-width: var(--max-width);
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+
+    .streak-card {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .streak-fire { font-size: 36px; }
+
+    .streak-info { flex: 1; }
+
+    .streak-count {
+      font-size: 28px;
+      font-weight: 700;
+      color: #92400e;
+      line-height: 1.2;
+    }
+
+    .streak-label {
+      font-size: 13px;
+      color: #a16207;
+      margin-top: 2px;
+    }
+
+    .checkin-btn {
+      padding: 10px 20px;
+      background: #92400e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .checkin-btn:hover { background: #78350f; transform: scale(1.03); }
+    .checkin-btn.checked {
+      background: #a16207;
+      cursor: default;
+      transform: none;
+    }
+
+    /* ===== Calendar ===== */
+    .calendar-section {
+      max-width: var(--max-width);
+      margin: 20px auto 0;
+      padding: 0 24px;
+      display: none;
+    }
+
+    .calendar-section.show { display: block; }
+
+    .calendar-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .calendar-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .calendar-nav button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .calendar-nav button:hover {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      padding: 4px 0;
+      font-weight: 500;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .cal-day:hover { background: #f3f4f6; }
+    .cal-day.empty { cursor: default; }
+    .cal-day.empty:hover { background: transparent; }
+    .cal-day.today {
+      border: 2px solid var(--accent);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .cal-day.checked::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .cal-day.checked.today { border-color: var(--accent); }
+
+    /* ===== Content ===== */
+    .content {
+      max-width: var(--max-width);
+      margin: 24px auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ===== Post Card ===== */
+    .post-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s;
+      animation: fadeInUp 0.4s ease both;
+    }
+
+    .post-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post-tag {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .post-tag.work {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .post-tag.life {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .post-tag.thought {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .post-date {
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    .post-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .post-body {
+      font-size: 15px;
+      color: #4b5563;
+      line-height: 1.9;
+      white-space: pre-wrap;
+    }
+
+    .post-mood {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+    .empty-desc { font-size: 14px; }
+
+    /* ===== New Post Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f3f4f6;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { background: #e5e7eb; }
+
+    .modal-body { padding: 24px; }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-light);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-textarea {
+      min-height: 160px;
+      resize: vertical;
+      line-height: 1.8;
+    }
+
+    .mood-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mood-option {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .mood-option:hover { border-color: var(--accent); }
+    .mood-option.selected {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover { background: #f3f4f6; }
+
+    .btn-submit {
+      padding: 10px 24px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover { background: #b45309; }
+
+    /* ===== Post Detail ===== */
+    .post-detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 20px;
+      overflow-y: auto;
+    }
+
+    .post-detail-overlay.show { display: flex; }
+
+    .post-detail {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      animation: modalIn 0.3s ease;
+    }
+
+    .post-detail .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-light);
+      cursor: pointer;
+      margin-bottom: 20px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      transition: color 0.2s;
+    }
+
+    .post-detail .back-btn:hover { color: var(--text); }
+
+    .post-detail .post-date {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    .post-detail .post-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .post-detail .post-body {
+      font-size: 15px;
+      color: #4b5563;
+      line-height: 2;
+      white-space: pre-wrap;
+      margin-top: 20px;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: var(--text-light);
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 480px) {
+      .header-inner { padding: 12px 16px; }
+      .content { padding: 0 16px 60px; }
+      .post-card { padding: 20px; }
+      .streak-bar, .calendar-section { padding: 0 16px; }
+      .modal, .post-detail { padding: 24px; margin: 0 8px; }
+    }
+
+    /* ===== Stats ===== */
+    .stats-row {
+      max-width: var(--max-width);
+      margin: 16px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    /* ===== Search ===== */
+    .search-box {
+      max-width: var(--max-width);
+      margin: 20px auto 0;
+      padding: 0 24px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: #d1d5db; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="#">
+        <div class="logo-icon">✦</div>
+        我的日志
+      </a>
+      <nav class="nav">
+        <button class="nav-btn active" onclick="showView('posts')">日志</button>
+        <button class="nav-btn" onclick="showView('calendar')">日历</button>
+        <button class="nav-btn" onclick="openNewPost()">写新日志</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Streak -->
+  <div class="streak-bar">
+    <div class="streak-card">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-info">
+        <div class="streak-count" id="streakCount">0</div>
+        <div class="streak-label">连续打卡天数</div>
+      </div>
+      <button class="checkin-btn" id="checkinBtn" onclick="checkin()">今日打卡</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="totalPosts">0</div>
+      <div class="stat-label">总日志数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="totalWords">0</div>
+      <div class="stat-label">总字数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="thisMonth">0</div>
+      <div class="stat-label">本月日志</div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar-section" id="calendarSection">
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <div class="calendar-title" id="calendarTitle"></div>
+        <div class="calendar-nav">
+          <button onclick="changeMonth(-1)">‹</button>
+          <button onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="搜索日志内容…" oninput="renderPosts()">
+  </div>
+
+  <!-- Posts -->
+  <div class="content" id="postsContainer"></div>
+
+  <!-- New Post Modal -->
+  <div class="modal-overlay" id="newPostModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">写新日志</div>
+        <button class="modal-close" onclick="closeNewPost()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">标题</label>
+          <input type="text" class="form-input" id="postTitle" placeholder="今天想记录什么…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">分类</label>
+          <select class="form-select" id="postCategory">
+            <option value="work">💼 工作记录</option>
+            <option value="life">🌿 生活日常</option>
+            <option value="thought">💭 人生感悟</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">内容</label>
+          <textarea class="form-textarea" id="postContent" placeholder="写点什么吧…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">今天的心情</label>
+          <div class="mood-selector" id="moodSelector">
+            <div class="mood-option" data-mood="😊" onclick="selectMood(this)">😊 开心</div>
+            <div class="mood-option" data-mood="😌" onclick="selectMood(this)">😌 平静</div>
+            <div class="mood-option" data-mood="💪" onclick="selectMood(this)">💪 充实</div>
+            <div class="mood-option" data-mood="🤔" onclick="selectMood(this)">🤔 思考</div>
+            <div class="mood-option" data-mood="😫" onclick="selectMood(this)">😫 疲惫</div>
+            <div class="mood-option" data-mood="🔥" onclick="selectMood(this)">🔥 亢奋</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeNewPost()">取消</button>
+        <button class="btn-submit" onclick="submitPost()">发布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Detail Modal -->
+  <div class="post-detail-overlay" id="postDetailOverlay" onclick="closePostDetail(event)">
+    <div class="post-detail" id="postDetail"></div>
+  </div>
+
+  <script>
+    // ===== Data Store =====
+    const STORAGE_KEY = 'my_blog_posts';
+    const CHECKIN_KEY = 'my_blog_checkins';
+
+    function getPosts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    function getCheckins() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECKIN_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function saveCheckins(checkins) {
+      localStorage.setItem(CHECKIN_KEY, JSON.stringify(checkins));
+    }
+
+    // ===== Initialize with Sample Posts =====
+    function initSampleData() {
+      const posts = getPosts();
+      if (posts.length > 0) return;
+
+      const today = new Date();
+      const fmt = (d) => d.toISOString().split('T')[0];
+
+      const samples = [
+        {
+          id: 1,
+          title: '开始记录每一天',
+          category: 'thought',
+          date: fmt(today),
+          content: '今天终于把个人日志搭建好了。之前总是想着要记录生活，但一直没行动。从今天开始，每天都要写点什么，哪怕只是一两句话。\n\n记录的意义不在于给谁看，而是给自己一个回顾的窗口。一年后再回头看，应该会很有意思。',
+          mood: '💪'
+        },
+        {
+          id: 2,
+          title: '项目推进顺利',
+          category: 'work',
+          date: fmt(new Date(today - 86400000)),
+          content: '今天把数据分析的 pipeline 跑通了，MR 分析的结果比预期好。下午整理了一下代码，写了几段注释，方便以后复用。\n\n明天计划：\n1. 补充验证实验的数据\n2. 把结果做成图表\n3. 开始写方法部分的草稿',
+          mood: '😊'
+        },
+        {
+          id: 3,
+          title: '读了一本好书',
+          category: 'life',
+          date: fmt(new Date(today - 86400000 * 3)),
+          content: '最近在读《纳瓦尔宝典》，里面有一句话印象很深："你无法靠出租时间变得富有。" 想想确实如此，真正的财富来自于杠杆——资本、代码、媒体。\n\n对于我们做研究的人来说，"代码"就是最好的杠杆。一个好的分析流程可以反复使用，产生持续的成果。',
+          mood: '🤔'
+        }
+      ];
+
+      savePosts(samples);
+
+      // Also add some checkins
+      const checkins = [fmt(today), fmt(new Date(today - 86400000)), fmt(new Date(today - 86400000 * 3))];
+      saveCheckins(checkins);
+    }
+
+    // ===== Streak =====
+    function updateStreak() {
+      const checkins = getCheckins();
+      const today = new Date().toISOString().split('T')[0];
+
+      if (checkins.includes(today)) {
+        document.getElementById('checkinBtn').textContent = '✓ 已打卡';
+        document.getElementById('checkinBtn').classList.add('checked');
+      } else {
+        document.getElementById('checkinBtn').textContent = '今日打卡';
+        document.getElementById('checkinBtn').classList.remove('checked');
+      }
+
+      // Calculate streak
+      let streak = 0;
+      const d = new Date();
+      while (true) {
+        const ds = d.toISOString().split('T')[0];
+        if (checkins.includes(ds)) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      document.getElementById('streakCount').textContent = streak;
+    }
+
+    function checkin() {
+      const checkins = getCheckins();
+      const today = new Date().toISOString().split('T')[0];
+
+      if (checkins.includes(today)) return;
+
+      checkins.push(today);
+      saveCheckins(checkins);
+      updateStreak();
+      renderCalendar();
+    }
+
+    // ===== Stats =====
+    function updateStats() {
+      const posts = getPosts();
+      document.getElementById('totalPosts').textContent = posts.length;
+
+      const totalWords = posts.reduce((sum, p) => sum + p.content.length, 0);
+      document.getElementById('totalWords').textContent = totalWords > 9999 ? (totalWords / 10000).toFixed(1) + '万' : totalWords;
+
+      const now = new Date();
+      const monthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const monthPosts = posts.filter(p => p.date.startsWith(monthStr)).length;
+      document.getElementById('thisMonth').textContent = monthPosts;
+    }
+
+    // ===== Render Posts =====
+    const categoryLabels = { work: '💼 工作', life: '🌿 生活', thought: '💭 感悟' };
+
+    function renderPosts() {
+      const posts = getPosts();
+      const container = document.getElementById('postsContainer');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      let filtered = posts;
+      if (query) {
+        filtered = posts.filter(p =>
+          p.title.toLowerCase().includes(query) ||
+          p.content.toLowerCase().includes(query)
+        );
+      }
+
+      // Sort by date desc
+      filtered.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">${query ? '🔍' : '📝'}</div>
+            <div class="empty-title">${query ? '没有找到匹配的日志' : '还没有日志'}</div>
+            <div class="empty-desc">${query ? '试试其他关键词' : '点击「写新日志」开始记录'}</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((post, i) => `
+        <div class="post-card" style="animation-delay: ${i * 0.05}s" onclick="openPostDetail(${post.id})">
+          <div class="post-header">
+            <span class="post-tag ${post.category}">${categoryLabels[post.category] || post.category}</span>
+            <span class="post-date">${formatDate(post.date)}</span>
+          </div>
+          <div class="post-title">${escapeHtml(post.title)}</div>
+          <div class="post-body">${truncate(post.content, 120)}</div>
+          ${post.mood ? `<div class="post-mood">${post.mood}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+      const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+      return `${months[d.getMonth()]} ${d.getDate()}日 ${weekdays[d.getDay()]}`;
+    }
+
+    function truncate(text, len) {
+      return text.length > len ? text.slice(0, len) + '…' : text;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ===== Post Detail =====
+    function openPostDetail(id) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      const detail = document.getElementById('postDetail');
+      detail.innerHTML = `
+        <button class="back-btn" onclick="closePostDetail()">← 返回</button>
+        <div class="post-header">
+          <span class="post-tag ${post.category}">${categoryLabels[post.category] || post.category}</span>
+          <span class="post-date">${formatDate(post.date)}</span>
+        </div>
+        <div class="post-title">${escapeHtml(post.title)}</div>
+        <div class="post-body">${escapeHtml(post.content)}</div>
+        ${post.mood ? `<div class="post-mood" style="margin-top:20px">${post.mood}</div>` : ''}
+      `;
+
+      document.getElementById('postDetailOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePostDetail(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('postDetailOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    // ===== New Post =====
+    let selectedMood = '';
+
+    function openNewPost() {
+      document.getElementById('newPostModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeNewPost() {
+      document.getElementById('newPostModal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    function selectMood(el) {
+      document.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedMood = el.dataset.mood;
+    }
+
+    function submitPost() {
+      const title = document.getElementById('postTitle').value.trim();
+      const category = document.getElementById('postCategory').value;
+      const content = document.getElementById('postContent').value.trim();
+
+      if (!title) { alert('请输入标题'); return; }
+      if (!content) { alert('请输入内容'); return; }
+
+      const posts = getPosts();
+      const newPost = {
+        id: Date.now(),
+        title,
+        category,
+        content,
+        date: new Date().toISOString().split('T')[0],
+        mood: selectedMood
+      };
+
+      posts.push(newPost);
+      savePosts(posts);
+
+      // Auto checkin when posting
+      const checkins = getCheckins();
+      const today = new Date().toISOString().split('T')[0];
+      if (!checkins.includes(today)) {
+        checkins.push(today);
+        saveCheckins(checkins);
+      }
+
+      // Reset form
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postContent').value = '';
+      selectedMood = '';
+      document.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
+
+      closeNewPost();
+      refreshAll();
+    }
+
+    // ===== Calendar =====
+    let calendarDate = new Date();
+
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+
+      document.getElementById('calendarTitle').textContent = `${year}年 ${months[month]}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date().toISOString().split('T')[0];
+      const checkins = getCheckins();
+      const posts = getPosts();
+      const postDates = new Set(posts.map(p => p.date));
+
+      const weekdays = ['日','一','二','三','四','五','六'];
+      let html = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div class="cal-day empty"></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === today;
+        const isChecked = checkins.includes(dateStr) || postDates.has(dateStr);
+        html += `<div class="cal-day${isToday ? ' today' : ''}${isChecked ? ' checked' : ''}">${d}</div>`;
+      }
+
+      document.getElementById('calendarGrid').innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      calendarDate.setMonth(calendarDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    // ===== View Switching =====
+    function showView(view) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const calSection = document.getElementById('calendarSection');
+      if (view === 'calendar') {
+        calSection.classList.add('show');
+      } else {
+        calSection.classList.remove('show');
+      }
+    }
+
+    // ===== Refresh =====
+    function refreshAll() {
+      updateStreak();
+      updateStats();
+      renderPosts();
+      renderCalendar();
+    }
+
+    // ===== Export Data =====
+    function exportData() {
+      const data = {
+        posts: getPosts(),
+        checkins: getCheckins(),
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `blog-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===== Init =====
+    initSampleData();
+    refreshAll();
+
+    // Close modals on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeNewPost();
+        document.getElementById('postDetailOverlay').classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+</body>
+</html>
